@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Procrastination Scenario Text Adventure (Sample)</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; line-height: 1.6; }
+    #choices button { margin: 6px 0; display: block; }
+    #summary { margin-top: 20px; padding: 10px; border-top: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <h1>Group Project Scenario Game</h1>
+<p id="participant-id"></p>
+  <div id="story"></div>
+  <div id="choices"></div>
+  <div id="summary"></div>
+
+  <script>
+    // ====== 1. Define Variables (the four latent factors from your paper + DELAY)======
+    let CORE  = 0;  // Persistence vs. Withdrawal
+    let ARC   = 0;  // Goal Focus vs. Distraction
+    let LINK  = 0;  // Collaboration Tendency
+    let EMBER = 0;  // Action Initiation vs. Hesitation
+    let DELAY = 0;  // Delay Level (dependent variable)
+
+// Decision log
+let decisionLog = [];
+
+    // ====== 2. define all the nodes======
+    const nodes = {
+      "start": {
+  text: "Professor Lee announces a semester-long research project with a vague description. The only requirement is a \"preliminary direction\" due next week. You are paired with Evan. He glances at the sheet and says, \"We’ll look at it later.\"",
+  choices: [
+    {
+  label: "Ask Evan to stay and set a quick initial plan.",
+  next: "node2",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 2;
+    const dCORE  = 1;
+    const dARC   = 2;
+    const dLINK  = 2;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula: ΔDelay = -0.01 * sum of changes
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+  }
+},
+{
+  label: "Wait for him to contact you tonight.",
+  next: "node2",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = -1;
+    const dCORE  = -1;
+    const dARC   = -1;
+    const dLINK  = -1;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+  }
+},
+{
+  label: "Draft a simple outline on your own.",
+  next: "node2",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 2;
+    const dCORE  = 1;
+    const dARC   = 2;
+    const dLINK  = -1;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+   {
+  label: "Put the project aside for today.",
+  next: "node2",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = -2;
+    const dCORE  = -2;
+    const dARC   = -3;
+    const dLINK  = 0;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+  }
+}
+  ]
+},
+
+     "node2": {
+  text: "Three days pass and Evan still hasn’t worked on the project. Your message asking about task division was seen but not answered. The progress check is approaching.",
+  choices: [
+   {
+  label: "Message him again and ask to finalize tasks today.",
+  next: "node3",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 2;
+    const dCORE  = 1;
+    const dARC   = 1;
+    const dLINK  = 1;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+  }
+},
+{
+  label: "Start writing the outline yourself.",
+  next: "node3",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 2;
+    const dCORE  = 1;
+    const dARC   = 2;
+    const dLINK  = -1;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+  }
+},
+{
+  label: "Wait a bit longer for him to begin.",
+  next: "node4",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = -2;
+    const dCORE  = -2;
+    const dARC   = -2;
+    const dLINK  = 2;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+  }
+},
+{
+  label: "Email Professor Lee to clarify expectations.",
+  next: "node3",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 1;
+    const dCORE  = 0;
+    const dARC   = 1;
+    const dLINK  = 0;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+  }
+}
+  ]
+},
+
+"node3": {
+  text: "This week suddenly fills with quizzes, homework, and club work. Evan finally texts: \"I’m really stuck. Can you finish the outline first?\" You must choose what to prioritize.",
+  choices: [
+   {
+  label: "Finish the outline tonight despite other work.",
+  next: "node4",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 1;
+    const dCORE  = 3;
+    const dARC   = 2;
+    const dLINK  = 1;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+  }
+},
+{
+  label: "Do easier assignments first and push the outline to tomorrow.",
+  next: "node5",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = -1;
+    const dCORE  = -2;
+    const dARC   = -2;
+    const dLINK  = 0;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+  }
+},
+{
+  label: "Tell Evan he needs to complete his part first.",
+  next: "node5",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 1;
+    const dCORE  = 0;
+    const dARC   = 0;
+    const dLINK  = -2;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+  }
+},
+{
+  label: "Suggest splitting the outline into smaller pieces.",
+  next: "node4",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 1;
+    const dCORE  = 1;
+    const dARC   = 1;
+    const dLINK  = 2;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    }
+  ]
+},
+
+"node4": {
+  text: "Your tasks grow while Evan still hasn’t contributed. He casually says he will \"make up for it later.\" You feel the imbalance increasing.",
+  choices: [
+   {
+  label: "Directly tell him the workload is becoming unfair.",
+  next: "node5",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 1;
+    const dCORE  = 2;
+    const dARC   = 2;
+    const dLINK  = 1;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+  }
+},
+{
+  label: "Take over the next part to keep the project moving.",
+  next: "node5",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 2;
+    const dCORE  = 1;
+    const dARC   = 1;
+    const dLINK  = 1;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+  label: "Ask him for a specific time he will complete his tasks.",
+  next: "node5",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 1;
+    const dCORE  = 1;
+    const dARC   = 2;
+    const dLINK  = 1;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+  label: "Redesign the plan so each part is simpler to manage.",
+  next: "node6",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = -2;
+    const dCORE  = -2;
+    const dARC   = -3;
+    const dLINK  = 0;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    }
+  ]
+},
+
+"node5": {
+  text: "You reach a technical, repetitive part of the project. It is important but boring, and progress feels slow. You wonder how to handle this section efficiently.",
+  choices: [
+   {
+  label: "Push through and finish the tedious part now.",
+  next: "node6",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 1;
+    const dCORE  = 2;
+    const dARC   = 3;
+    const dLINK  = 0;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+  label: "Take a break and return later.",
+  next: "node6",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = -1;
+    const dCORE  = -1;
+    const dARC   = -1;
+    const dLINK  = 0;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+  label: "Ask Evan if he can handle this section instead.",
+  next: "node6",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = -2;
+    const dCORE  = -2;
+    const dARC   = -3;
+    const dLINK  = 0;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+  label: "Simplify the section to reduce workload.",
+  next: "node6",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 0;
+    const dCORE  = 1;
+    const dARC   = 1;
+    const dLINK  = 0;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    }
+  ]
+},
+"node6": {
+  text: "A teacher adds a new assignment due tomorrow. Your evening schedule becomes tighter than expected. You need to reorganize quickly.",
+  choices: [
+    {
+  label: "Reprioritize and work on the project first.",
+  next: "node7",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 1;
+    const dCORE  = 2;
+    const dARC   = 3;
+    const dLINK  = 2;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+  label: "Handle the new assignment before touching the project.",
+  next: "node7",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 2;
+    const dCORE  = 1;
+    const dARC   = 2;
+    const dLINK  = -1;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+  label: "Try to multitask both during the evening.",
+  next: "node7",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = 0;
+    const dCORE  = 2;
+    const dARC   = 1;
+    const dLINK  = -2;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+  label: "Delay the project for a day.",
+  next: "node8",
+  effect: () => {
+    // Value changes for this option
+    const dEMBER = -2;
+    const dCORE  = -2;
+    const dARC   = -3;
+    const dLINK  = 0;
+
+    // Update latent factors
+    EMBER += dEMBER;
+    CORE  += dCORE;
+    ARC   += dARC;
+    LINK  += dLINK;
+
+    // Update Delay using the formula
+    DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    }
+  ]
+},
+"node7": {
+  text: "You feel mentally tired after several heavy days. The project still requires steady progress. You must decide how to keep going.",
+  choices: [
+    {
+      label: "Push yourself to continue working.",
+      next: "node8",
+      effect: () => {
+        // Value changes for this option (Option 1)
+        const dEMBER = 1;
+        const dCORE  = 1;
+        const dARC   = 2;
+        const dLINK  = 0;
+
+        // Update latent factors
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        // Update Delay
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Stop for today and rest.",
+      next: "node8",
+      effect: () => {
+        // Value changes for this option (Option 2)
+        const dEMBER = -1;
+        const dCORE  = -1;
+        const dARC   = -2;
+        const dLINK  = 0;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Do a very small portion just to stay on track.",
+      next: "node8",
+      effect: () => {
+        // Value changes for this option (Option 3)
+        const dEMBER = 1;
+        const dCORE  = 0;
+        const dARC   = 1;
+        const dLINK  = 2;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Shift your focus to an unrelated task.",
+      next: "node8",
+      effect: () => {
+        // Value changes for this option (Option 4)
+        const dEMBER = -2;
+        const dCORE  = -2;
+        const dARC   = -3;
+        const dLINK  = 0;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    }
+  ]
+},
+
+
+"node8": {
+  text: "Half the project is done, but the second half is unclear. You are unsure which tasks should come next. You consider how to proceed.",
+  choices: [
+    {
+      label: "Choose the next task and start immediately.",
+      next: "node9",
+      effect: () => {
+        // Option 1
+        const dEMBER = 1;
+        const dCORE  = 3;
+        const dARC   = 2;
+        const dLINK  = 0;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Review everything before moving forward.",
+      next: "node9",
+      effect: () => {
+        // Option 2
+        const dEMBER = -1;
+        const dCORE  = -1;
+        const dARC   = -2;
+        const dLINK  = 0;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Wait until Evan suggests the next step.",
+      next: "node9",
+      effect: () => {
+        // Option 3
+        const dEMBER = -1;
+        const dCORE  = -1;
+        const dARC   = -1;
+        const dLINK  = -1;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Simplify the remaining tasks.",
+      next: "node9",
+      effect: () => {
+        // Option 4
+        const dEMBER = -2;
+        const dCORE  = -2;
+        const dARC   = -3;
+        const dLINK  = 0;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    }
+  ]
+},
+
+"node9": {
+  text: "Evan claims he “already did his part,” but you see no evidence. A misunderstanding arises about who was responsible for what. You need to decide how to respond.",
+  choices: [
+    {
+      label: "Talk calmly and try to clarify responsibilities.",
+      next: "node10",
+      effect: () => {
+        // Option 1
+        const dEMBER = 1;
+        const dCORE  = 1;
+        const dARC   = 1;
+        const dLINK  = 2;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Firmly insist he complete his missing tasks.",
+      next: "node10",
+      effect: () => {
+        // Option 2
+        const dEMBER = 1;
+        const dCORE  = 0;
+        const dARC   = 0;
+        const dLINK  = -1;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Do the tasks yourself to avoid conflict.",
+      next: "node11",
+      effect: () => {
+        // Option 3
+        const dEMBER = -1;
+        const dCORE  = -1;
+        const dARC   = -1;
+        const dLINK  = -2;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Document your work and move on.",
+      next: "node11",
+      effect: () => {
+        // Option 4
+        const dEMBER = -2;
+        const dCORE  = -2;
+        const dARC   = -2;
+        const dLINK  = -1;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    }
+  ]
+},
+
+"node10": {
+  text: "Professor Lee announces a new requirement: the project must include an additional data section. You must adjust the plan quickly.",
+  choices: [
+    {
+      label: "Accept the change and update your plan.",
+      next: "node11",
+      effect: () => {
+        // Option 1
+        const dEMBER = 1;
+        const dCORE  = 1;
+        const dARC   = 2;
+        const dLINK  = 0;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Ask the professor for more details.",
+      next: "node11",
+      effect: () => {
+        // Option 2
+        const dEMBER = 0;
+        const dCORE  = 0;
+        const dARC   = -1;
+        const dLINK  = -1;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Do a minimal version of the new requirement.",
+      next: "node11",
+      effect: () => {
+        // Option 3
+        const dEMBER = 0;
+        const dCORE  = 0;
+        const dARC   = 0;
+        const dLINK  = 0;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Lower the ambition of the rest of the project.",
+      next: "node11",
+      effect: () => {
+        // Option 4
+        const dEMBER = -1;
+        const dCORE  = -1;
+        const dARC   = -2;
+        const dLINK  = 0;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    }
+  ]
+},
+"node11": {
+  text: "It’s the final week, and both you and Evan need to finish your parts. Communication is poor, and progress is uneven. You must decide how to coordinate the remaining work.",
+  choices: [
+    {
+      label: "Set a strict shared schedule with Evan.",
+      next: "node12",
+      effect: () => {
+        // Option 1
+        const dEMBER = 1;
+        const dCORE  = 1;
+        const dARC   = 2;
+        const dLINK  = 2;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Work independently and combine everything later.",
+      next: "node12",
+      effect: () => {
+        // Option 2
+        const dEMBER = 0;
+        const dCORE  = 0;
+        const dARC   = 0;
+        const dLINK  = -2;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Reassign tasks based on who has time.",
+      next: "node12",
+      effect: () => {
+        // Option 3
+        const dEMBER = -1;
+        const dCORE  = -1;
+        const dARC   = -1;
+        const dLINK  = -1;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Reduce the project scope to keep it manageable.",
+      next: "node12",
+      effect: () => {
+        // Option 4
+        const dEMBER = -2;
+        const dCORE  = -2;
+        const dARC   = -2;
+        const dLINK  = -1;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    }
+  ]
+},
+"node12": {
+  text: "A sudden event (exam, family task, or activity) takes more time than expected. Your evening for project work shrinks. You must adapt quickly.",
+  choices: [
+    {
+      label: "Still commit to finishing your planned amount today.",
+      next: "node13",
+      effect: () => {
+        // Option 1
+        const dEMBER = 1;
+        const dCORE  = 2;
+        const dARC   = 3;
+        const dLINK  = 0;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Move today’s work to tomorrow.",
+      next: "node13",
+      effect: () => {
+        // Option 2
+        const dEMBER = 0;
+        const dCORE  = -1;
+        const dARC   = -1;
+        const dLINK  = 0;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Shorten what you planned to do today.",
+      next: "node13",
+      effect: () => {
+        // Option 3
+        const dEMBER = -1;
+        const dCORE  = -2;
+        const dARC   = -2;
+        const dLINK  = 0;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Drop today’s tasks entirely.",
+      next: "node13",
+      effect: () => {
+        // Option 4
+        const dEMBER = -2;
+        const dCORE  = -2;
+        const dARC   = -2;
+        const dLINK  = -2;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    }
+  ]
+},
+"node13": {
+  text: "The deadline is near, and some parts are still incomplete. You have limited time left and must choose a strategy. Every decision now affects the final quality.",
+  choices: [
+    {
+      label: "Focus on the most essential unfinished part.",
+      next: "node14",
+      effect: () => {
+        // Option 1
+        const dEMBER = 1;
+        const dCORE  = 1;
+        const dARC   = 1;
+        const dLINK  = 0;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Attempt to finish everything quickly.",
+      next: "node14",
+      effect: () => {
+        // Option 2
+        const dEMBER = -2;
+        const dCORE  = -2;
+        const dARC   = -2;
+        const dLINK  = 0;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Do only the minimal required work.",
+      next: "node14",
+      effect: () => {
+        // Option 3
+        const dEMBER = 0;
+        const dCORE  = 0;
+        const dARC   = 0;
+        const dLINK  = 2;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    },
+    {
+      label: "Ask Evan to handle what remains.",
+      next: "node14",
+      effect: () => {
+        // Option 4
+        const dEMBER = -3;
+        const dCORE  = -3;
+        const dARC   = -3;
+        const dLINK  = 0;
+
+        EMBER += dEMBER;
+        CORE  += dCORE;
+        ARC   += dARC;
+        LINK  += dLINK;
+
+        DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);
+      }
+    }
+  ]
+},
+  "node14": {
+    text: "It's the day of submission. You have a few hours left for final changes. You must decide how to use the remaining time.",
+    choices: [
+      {
+        label: "Carefully polish the final draft.",
+        next: "end",
+        effect: () => {
+          // Option 1
+          const dEMBER = 2;
+          const dCORE  = 3;
+          const dARC   = 3;
+          const dLINK  = 0;
+
+          EMBER += dEMBER;
+          CORE  += dCORE;
+          ARC   += dARC;
+          LINK  += dLINK;
+
+          DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);   // -0.06
+        }
+      },
+      {
+        label: "Fix only obvious mistakes.",
+        next: "end",
+        effect: () => {
+          // Option 2
+          const dEMBER = 0;
+          const dCORE  = 0;
+          const dARC   = -1;
+          const dLINK  = 0;
+
+          EMBER += dEMBER;
+          CORE  += dCORE;
+          ARC   += dARC;
+          LINK  += dLINK;
+
+          DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);   // +0.01
+        }
+      },
+      {
+        label: "Submit the project as it is.",
+        next: "end",
+        effect: () => {
+          // Option 3
+          const dEMBER = -2;
+          const dCORE  = -3;
+          const dARC   = -3;
+          const dLINK  = 0;
+
+          EMBER += dEMBER;
+          CORE  += dCORE;
+          ARC   += dARC;
+          LINK  += dLINK;
+
+          DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);   // +0.05
+        }
+      },
+      {
+        label: "Add extra details to improve the final product.",
+        next: "end",
+        effect: () => {
+          // Option 4
+          const dEMBER = -2;
+          const dCORE  = -2;
+          const dARC   = -2;
+          const dLINK  = -2;
+
+          EMBER += dEMBER;
+          CORE  += dCORE;
+          ARC   += dARC;
+          LINK  += dLINK;
+
+          DELAY += -0.01 * (dEMBER + dCORE + dARC + dLINK);   // +0.04
+        }
+      }
+    ]
+  },
+
+  // End node
+  "end": {
+    text: "Thank you for completing the simulation! Your choices help us understand different decision-making patterns.",
+    choices: []
+  }
+}; //这里是结束 const nodes = { ... }；这一行在上面，不要删
+
+// 🔹【新加】生成匿名编号
+const PARTICIPANT_ID = "P-" + Math.floor(100000 + Math.random() * 900000);
+
+// 🔹【新加】显示在标题下面
+document.getElementById("participant-id").textContent =
+  "Participant ID: " + PARTICIPANT_ID;
+
+// 3. Render current node
+let currentNodeId = "start";
+
+function renderNode() {
+  const node = nodes[currentNodeId];
+  const storyDiv = document.getElementById("story");
+  const choicesDiv = document.getElementById("choices");
+  const summaryDiv = document.getElementById("summary");
+
+  storyDiv.textContent = node.text;
+  choicesDiv.innerHTML = "";
+  summaryDiv.innerHTML = "";
+
+  if (!node.choices || node.choices.length === 0) {
+    // No choices = end of simulation → show summary
+    showSummary();
+    return;
+  }
+
+  node.choices.forEach(choice => {
+  const btn = document.createElement("button");
+  btn.textContent = choice.label;
+
+  btn.onclick = () => {
+
+    // ⭐ 1. 记录决策（加入 decision log）
+    decisionLog.push({
+      node: currentNodeId,
+      choice: choice.label
+    });
+
+    // ⭐ 2. 控制台输出（研究者可见）
+    console.log("Decision log:", decisionLog);
+
+    // ⭐ 3. 更新变量
+    choice.effect();
+
+    // ⭐ 4. 跳到下一个节点
+    currentNodeId = choice.next;
+    renderNode();
+  };
+
+  choicesDiv.appendChild(btn);
+});
+}
+// ====== Send data to Google Sheet via Apps Script ======
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxiyB_t9c8Tv4-owYDxKQ_zX0SXVuNFXGIKnP_kWAAgxMFxsLcYfaMG3RBU4L7w8fHv2w/exec";  // ← 把这里换成你的 Web App URL（含 /exec）
+
+function sendDataToSheet() {
+  // 准备要发送的数据
+  const payload = {
+    participantId: PARTICIPANT_ID,
+    core: CORE,
+    arc: ARC,
+    link: LINK,
+    ember: EMBER,
+    delay: Number(DELAY.toFixed(3)),
+    // 把 decision log 压缩成一行文本，方便存在一列里
+    decisionLog: decisionLog
+      .map((entry, index) => `${index + 1}. ${entry.node} → ${entry.choice}`)
+      .join(" | "),
+    timestamp: new Date().toISOString()
+  };
+
+  // 发送到 Apps Script（Google Sheet）
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",                // 不用读返回值，只要发出去就行
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    console.log("Data sent to Google Sheet.");
+  })
+  .catch(err => {
+    console.error("Error sending data:", err);
+  });
+}
+
+// 4. Show final summary (variable values)
+function showSummary() {
+  const summaryDiv = document.getElementById("summary");
+
+  // 1. Interpret DELAY
+  let delayMeaning = "";
+  if (DELAY <= -0.05) {
+    delayMeaning = "You tended to act early or reduce procrastination across decisions.";
+  } else if (DELAY <= 0.05) {
+    delayMeaning = "Your choices showed a balanced pattern — occasional delay, but generally stable.";
+  } else if (DELAY <= 0.10) {
+    delayMeaning = "You tended to postpone tasks under pressure or uncertainty.";
+  } else {
+    delayMeaning = "Your decisions reflected a strong tendency to delay when facing difficult or unclear tasks.";
+  }
+
+  // 2. Turn decision log into HTML, one line per step
+  const logHtml = decisionLog
+    .map(entry => `<p>${entry.node} → ${entry.choice}</p>`)
+    .join("");
+
+  // 3. Main summary view: scores + buttons
+  summaryDiv.innerHTML = `
+    <h3>Final Scores (in the real study, these values would be recorded)</h3>
+    <p><strong>Participant ID:</strong> ${PARTICIPANT_ID}</p>
+
+    <p>CORE: ${CORE}</p>
+    <p>ARC: ${ARC}</p>
+    <p>LINK: ${LINK}</p>
+    <p>EMBER: ${EMBER}</p>
+    <p>DELAY: ${DELAY.toFixed(2)}</p>
+
+    <h3>Interpreting Your Delay Score</h3>
+    <p>${delayMeaning}</p>
+
+    <h3>Decision Log</h3>
+    <button id="show-log-btn">View detailed decision log in a new page</button>
+    <button id="download-csv-btn" style="margin-left: 10px;">Download data as CSV</button>
+
+    <h3>What These Scores Represent</h3>
+    <p><strong>CORE</strong> reflects persistence versus withdrawal in task-related situations.</p>
+    <p><strong>ARC</strong> reflects goal focus versus distraction when demands increase.</p>
+    <p><strong>LINK</strong> reflects collaboration tendencies and responsiveness to partners.</p>
+    <p><strong>EMBER</strong> reflects action initiation versus hesitation when under pressure.</p>
+    <p><strong>DELAY</strong> is an overall indicator of postponement tendencies across decisions.</p>
+  `;
+
+  // 4. Button: open decision log in new window
+  const logButton = document.getElementById("show-log-btn");
+  if (logButton) {
+    logButton.onclick = () => {
+      const logWindow = window.open("", "_blank");
+      logWindow.document.write(`
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Decision Log - ${PARTICIPANT_ID}</title>
+          <style>
+            body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; line-height: 1.6; }
+          </style>
+        </head>
+        <body>
+          <h2>Decision Log for ${PARTICIPANT_ID}</h2>
+          ${logHtml}
+        </body>
+        </html>
+      `);
+      logWindow.document.close();
+    };
+  }
+
+  // 5. Button: download CSV file
+  const csvButton = document.getElementById("download-csv-btn");
+  if (csvButton) {
+    csvButton.onclick = () => {
+
+      // --- Build CSV rows ---
+
+      const rows = [];
+
+      // Header for participant summary
+      rows.push([
+        "row_type",
+        "participant_id",
+        "CORE",
+        "ARC",
+        "LINK",
+        "EMBER",
+        "DELAY"
+      ]);
+
+      // Participant summary row
+      rows.push([
+        "participant",
+        PARTICIPANT_ID,
+        CORE,
+        ARC,
+        LINK,
+        EMBER,
+        DELAY.toFixed(2)
+      ]);
+
+      // Blank line
+      rows.push([]);
+
+      // Header for decision log
+      rows.push([
+        "row_type",
+        "step",
+        "node",
+        "choice_label"
+      ]);
+
+      // Decision rows
+      decisionLog.forEach((entry, index) => {
+        rows.push([
+          "decision",
+          index + 1,
+          entry.node,
+          entry.choice
+        ]);
+      });
+
+      // Convert to CSV string with proper escaping
+      const csvContent = rows
+        .map(row =>
+          row
+            .map(value => {
+              const str = String(value ?? "");
+              const escaped = str.replace(/"/g, '""'); // escape double quotes
+              return `"${escaped}"`;
+            })
+            .join(",")
+        )
+        .join("\n");
+
+      // Create downloadable file
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `participant_${PARTICIPANT_ID}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    };
+  }
+  // 在结果页面渲染完之后，把数据发到 Google Sheet
+  sendDataToSheet();
+}
+
+
+
+// Start the simulation
+renderNode();
+
+  </script>
+</body>
+</html>
